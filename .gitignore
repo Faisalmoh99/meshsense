@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/*.jsonl
+data/*.pkl
+.DS_Store
