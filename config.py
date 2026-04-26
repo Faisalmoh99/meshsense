@@ -35,6 +35,7 @@ class Config(BaseModel):
     iforest_n_estimators: int = 200
     iforest_contamination: float = 0.05
     iforest_random_state: int = 42
+    iforest_score_temperature: float = 5.0
 
     # History store
     history_max_per_machine: int = 100
