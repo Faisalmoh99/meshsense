@@ -126,13 +126,23 @@ with st.sidebar:
         st.session_state["last_processed_idx"] = 0
         st.rerun()
 
+# Apply the selector to every downstream UI element (gauge, cards, alerts).
+# The trend chart filters internally on the same `selected_machine`.
+if selected_machine == "All":
+    filtered_log = log
+else:
+    filtered_log = [p for p in log if p.machine_id == selected_machine]
+
 # --------------------------------------------------------------------------- #
 # Header strip                                                                #
 # --------------------------------------------------------------------------- #
 
 st.title("🔧 MeshSense — Live Fleet Telemetry")
 
-latest: ProcessedReading | None = log[-1] if log else None
+if selected_machine != "All" and log and not filtered_log:
+    st.info(f"No readings for {selected_machine} yet.")
+
+latest: ProcessedReading | None = filtered_log[-1] if filtered_log else None
 
 h1, h2, h3 = st.columns(3)
 if latest is not None:
@@ -277,11 +287,11 @@ with trend_col:
 
 with alerts_col:
     st.subheader("Alerts")
-    if not log:
+    if not filtered_log:
         st.info("No alerts yet.")
     else:
         recent_alerts: list[tuple] = []  # (timestamp, machine_id, text)
-        for p in reversed(log):
+        for p in reversed(filtered_log):
             for text in p.alerts:
                 recent_alerts.append((p.timestamp, p.machine_id, text))
                 if len(recent_alerts) >= _MAX_ALERTS:
